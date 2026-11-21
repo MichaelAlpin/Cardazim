@@ -12,29 +12,26 @@ class Connection:
         self.sock = connection
 
     def __repr__(self) -> str:
-        return ""
+        raise NotImplementedError()
 
     def __enter__(self) -> None:
-        pass
+        raise NotImplementedError()
 
     def __exit__(self, exc_type, exc_value, exc_traceback) -> None:
-        pass
+        raise NotImplementedError()
 
     def send_message(self, message: bytes) -> None:
-        pass
+        raise NotImplementedError()
 
     def receive_message(self) -> str:
-        return ""
+        raise NotImplementedError()
 
     @classmethod
     def connect(cls, host, port) -> Connection:
         """
         Return a Connection object with the given host & port connection
         """
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock.bind((host, port))
-        return Connection(sock)
+        raise NotImplementedError()
 
     def close(self) -> None:
-        pass
+        raise NotImplementedError()

@@ -45,5 +45,4 @@ class Listener:
         """
         Wait for a connection and return it
         """
-        conn, _ = self.sock.accept()
-        return Connection(conn)
+        raise NotImplementedError()
