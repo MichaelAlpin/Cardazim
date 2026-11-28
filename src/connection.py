@@ -20,7 +20,7 @@ class Connection:
     def __repr__(self) -> str:
         sock_addr = self.conn.getsockname()
         peer_addr = self.conn.getpeername()
-        return f"<Connection from {peer_addr[0]}:{peer_addr[1]} to {sock_addr[0]}:{sock_addr[1]}>"
+        return f"<Connection from {sock_addr[0]}:{sock_addr[1]} to {peer_addr[0]}:{peer_addr[1]}>"
 
     def __enter__(self) -> Self:
         return self
