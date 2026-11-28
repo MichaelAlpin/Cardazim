@@ -31,7 +31,12 @@ class Connection:
 
     def send_message(self, message: bytes) -> None:
         """
-        Send the given message to the connection socket
+        Send the given message to the connection socket in the following format:
+            - uint32 representing the message's length
+            - The message
+
+        Raises:
+            ValueError: The given message is too long
         """
         if len(message) > 0xffffffff:
             # Bad argument: the given message is too big to send
@@ -41,7 +46,15 @@ class Connection:
 
     def receive_message(self) -> str:
         """
-        Return the message received from the connection socket
+        Return the message received from the connection socket in the following format:
+            - uint32 representing the message's length
+            - The message
+
+        Raises:
+            ConnectionResetError: The connection was closed before fully receiving the message
+
+        Returns:
+            str: The received message
         """
         # Retrieve the message length
         len_field = b''
@@ -49,7 +62,7 @@ class Connection:
             received_payload = self.conn.recv(4 - len(len_field))
 
             if len(received_payload) == 0:
-                # ERROR: The connection was closed too early
+                # ERROR: The connection was closed before fully receiving the message
                 raise ConnectionResetError("Connection closed before fully reading the message")
 
             len_field += received_payload
@@ -62,7 +75,7 @@ class Connection:
             received_payload = self.conn.recv(message_length - len(data_field))
 
             if len(received_payload) == 0:
-                # ERROR: The connection was closed too early
+                # ERROR: The connection was closed before fully receiving the message
                 raise ConnectionResetError("Connection closed before fully reading the message")
 
             data_field += received_payload

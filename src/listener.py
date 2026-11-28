@@ -40,6 +40,9 @@ class Listener:
     def start(self) -> None:
         """
         Start listening to incoming connections
+
+        Raises:
+            RuntimeError: The server socket has already been closed
         """
         if self.closed:
             # ERROR: The server socket has already been closed
@@ -58,7 +61,13 @@ class Listener:
 
     def accept(self) -> Connection:
         """
-        Wait for a connection and return it
+        Wait for an incoming connection and return it
+
+        Raises:
+            RuntimeError: The server is currently not listening to incoming connections
+
+        Returns:
+            Connection: The connection accepted by the listener
         """
         if not self.listening:
             # ERROR: The server is currently not listening to incoming connections
