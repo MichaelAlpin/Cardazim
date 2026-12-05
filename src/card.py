@@ -1,15 +1,20 @@
 """
-The Card implementation code
+The Card class responsible for holding game's Cardazim implementation code
 """
 
 from __future__ import annotations
+
+import os
+import struct
+
+from crypt_image import CryptImage
 
 
 class Card:
     """
     The class responsible for maintaining game cards containing a riddle
     """
-    def __init__(self, name: str, creator: str, image: CryptoImage, riddle: str,
+    def __init__(self, name: str, creator: str, image: CryptImage, riddle: str,
                  solution: str | None) -> None:
         self.name = name
         self.creator = creator
@@ -26,10 +31,10 @@ class Card:
                 f"solution: {self.solution if self.solution is not None else "unsolved"}")
 
     @classmethod
-    def create_from_path(cls, name: str, creator: str, path: str | PathLike, riddle: str,
+    def create_from_path(cls, name: str, creator: str, path: str | os.PathLike, riddle: str,
                          solution: str) -> Card:
         """
-        Returns a new Card object with given card name, creator, image, riddle and solution
+        Return a new Card object with given card name, creator, image, riddle and solution
 
         Args:
             name (str): The card name
@@ -38,17 +43,14 @@ class Card:
             riddle (str): The card riddle
             solution (str): The card riddle's solution
 
-        Raises:
-            NotImplementedError: _description_
-
         Returns:
             Card: The new card created
         """
-        raise NotImplementedError()
+        return Card(name, creator, CryptImage.create_from_path(path), riddle, solution)
 
     def serialize(self) -> bytes:
         """
-        Returns a byte sequence representing the card in the following format:
+        Return a byte sequence representing the card in the following format:
             - uint32 representing the card name's length
             - The card's name
             - uint32 representing the card creator's name length
@@ -61,17 +63,35 @@ class Card:
             - The card's riddle
 
         Raises:
-            NotImplementedError: _description_
+            ValueError: Unencrypted image cannot be serialized
 
         Returns:
             bytes: The sequence representing the card
         """
-        raise NotImplementedError()
+        if self.image.get_key_hash() is None:
+            raise ValueError("Unencrypted image cannot be serialized")
+
+        return struct.pack((f"<i{len(self.name)}s"  # Name
+                            f"<i{len(self.creator)}s"  # Creator
+                            # Image
+                            f"<i<i{self.image.get_size()[0] * self.image.get_size()[1] * 3}s"
+                            f"32s"  # Hash
+                            f"<i{len(self.riddle)}s"),  # Riddle
+                           len(self.name),
+                           self.name,
+                           len(self.creator),
+                           self.creator,
+                           self.image.get_size()[0],
+                           self.image.get_size()[1],
+                           self.image.to_bytes(),
+                           self.image.get_key_hash(),
+                           len(self.riddle),
+                           self.riddle)
 
     @classmethod
     def deserialize(cls, data: bytes) -> Card:
         """
-        Returns a new Card object from the given data sequence in the following format:
+        Return a new Card object from the given data sequence in the following format:
             - uint32 representing the card name's length
             - The card's name
             - uint32 representing the card creator's name length
@@ -82,6 +102,8 @@ class Card:
             - 32 bytes representing the card's hash
             - uint32 representing the card riddle's length
             - The card's riddle
+
+        The card's solution will be set to None
 
         Args:
             data (bytes): The card data sequence
@@ -92,4 +114,19 @@ class Card:
         Returns:
             Card: The new Card object
         """
-        raise NotImplementedError()
+
+        index = 0
+
+        # Unpack name
+        name_length = struct.unpack("<i", data[index:index+4])[0]
+        index += 4
+        card_name = struct.unpack(f"{name_length}s", data[index:index+name_length])[0]
+        index += name_length
+
+        # Unpack creator
+        creator_length = struct.unpack("<i", data[index:index+4])[0]
+        index += 4
+        card_creator = struct.unpack(f"{creator_length}s", data[index:index+creator_length])[0]
+        index += creator_length
+
+        # Unpack image
