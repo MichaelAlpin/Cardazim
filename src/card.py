@@ -71,12 +71,12 @@ class Card:
         if self.image.get_key_hash() is None:
             raise ValueError("Unencrypted image cannot be serialized")
 
-        return struct.pack((f"<i{len(self.name)}s"  # Name
-                            f"<i{len(self.creator)}s"  # Creator
+        return struct.pack((f"<I{len(self.name)}s"  # Name
+                            f"<I{len(self.creator)}s"  # Creator
                             # Image
-                            f"<i<i{self.image.get_size()[0] * self.image.get_size()[1] * 3}s"
+                            f"<I<I{self.image.get_size()[0] * self.image.get_size()[1] * 3}s"
                             f"32s"  # Hash
-                            f"<i{len(self.riddle)}s"),  # Riddle
+                            f"<I{len(self.riddle)}s"),  # Riddle
                            len(self.name),
                            self.name,
                            len(self.creator),
@@ -118,13 +118,13 @@ class Card:
         index = 0
 
         # Unpack name
-        name_length = struct.unpack("<i", data[index:index+4])[0]
+        name_length = struct.unpack("<I", data[index:index+4])[0]
         index += 4
         card_name = struct.unpack(f"{name_length}s", data[index:index+name_length])[0]
         index += name_length
 
         # Unpack creator
-        creator_length = struct.unpack("<i", data[index:index+4])[0]
+        creator_length = struct.unpack("<I", data[index:index+4])[0]
         index += 4
         card_creator = struct.unpack(f"{creator_length}s", data[index:index+creator_length])[0]
         index += creator_length
