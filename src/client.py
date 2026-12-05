@@ -19,7 +19,7 @@ def send_data(server_ip: str, server_port: int, data: str) -> None:
     client_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     client_sock.connect((server_ip, server_port))
     encoded_data = data.encode("utf-8")
-    client_sock.sendall(struct.pack(f"<i{len(encoded_data)}s", len(encoded_data), encoded_data))
+    client_sock.sendall(struct.pack(f"<I{len(encoded_data)}s", len(encoded_data), encoded_data))
     client_sock.close()
 
 

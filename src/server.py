@@ -33,7 +33,7 @@ def run_server(ip: str, port: int) -> None:
 
             len_field += received_payload
 
-        message_length = struct.unpack("<i", len_field)[0]
+        message_length = struct.unpack("<I", len_field)[0]
 
         # Retrieve the message data
         data_field = b''
