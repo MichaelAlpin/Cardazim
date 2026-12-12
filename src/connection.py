@@ -42,11 +42,11 @@ class Connection:
             # Bad argument: the given message is too big to send
             raise ValueError("The given message is too long")
 
-        self.conn.sendall(struct.pack(f"<i{len(message)}s", len(message), message))
+        self.conn.sendall(struct.pack(f"<I{len(message)}s", len(message), message))
 
-    def receive_message(self) -> str:
+    def receive_payload(self) -> bytes:
         """
-        Return the message received from the connection socket in the following format:
+        Return the byte payload received from the connection socket in the following format:
             - uint32 representing the message's length
             - The message
 
@@ -54,7 +54,7 @@ class Connection:
             ConnectionResetError: The connection was closed before fully receiving the message
 
         Returns:
-            str: The received message
+            bytes: The received payload
         """
         # Retrieve the message length
         len_field = b''
@@ -67,7 +67,7 @@ class Connection:
 
             len_field += received_payload
 
-        message_length = struct.unpack("<i", len_field)[0]
+        message_length = struct.unpack("<I", len_field)[0]
 
         # Retrieve the message data
         data_field = b''
@@ -80,7 +80,21 @@ class Connection:
 
             data_field += received_payload
 
-        return data_field.decode("utf-8")
+        return data_field
+
+    def receive_message(self) -> str:
+        """
+        Return the message string received from the connection socket in the following format:
+            - uint32 representing the message's length
+            - The message
+
+        Raises:
+            ConnectionResetError: The connection was closed before fully receiving the message
+
+        Returns:
+            str: The received message
+        """
+        return self.receive_payload().decode("utf-8")
 
     @classmethod
     def connect(cls, host: str, port: int) -> Connection:

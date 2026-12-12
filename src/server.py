@@ -6,6 +6,7 @@ import argparse
 import sys
 import threading
 
+from card import Card
 from connection import Connection
 from listener import Listener
 
@@ -14,7 +15,10 @@ def handle_connection(conn: Connection) -> None:
     """
     Receive the message from the active connection and print it
     """
-    print(f"Received data: {conn.receive_message()}")
+    received_card = Card.deserialize(conn.receive_payload())
+
+    print(f"Received card '{received_card.name}' by {received_card.creator}")
+
     conn.close()
 
 

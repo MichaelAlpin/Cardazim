@@ -31,6 +31,7 @@ class CryptImage:
             CryptImage: The new CryptImage object
         """
         with PIL.Image.open(path) as im:
+            im.show()
             return CryptImage(im)
 
     def encrypt(self, key: str) -> None:
@@ -39,7 +40,13 @@ class CryptImage:
 
         Args:
             key (str): The key for the encryption
+
+        Raises:
+            RuntimeError: Image is already encrypted
         """
+        if self.key_hash is not None:
+            raise RuntimeError("Image is already encrypted")
+
         # Apply sha256 2 times
         hash_object = hashlib.sha256(key.encode("utf-8"))
         encryption_key = hash_object.digest()
@@ -97,6 +104,12 @@ class CryptImage:
         Return the key hash used for the image
         """
         return self.key_hash
+
+    def set_key_hash(self, key: bytes) -> None:
+        """
+        Set the key hash of the image
+        """
+        self.key_hash = key
 
     def to_bytes(self) -> bytes:
         """
