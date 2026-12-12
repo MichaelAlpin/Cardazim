@@ -43,7 +43,7 @@ def get_args() -> argparse.Namespace:
     parser.add_argument("name", type=str, help="the card's name")
     parser.add_argument("creator", type=str, help="the card's creator")
     parser.add_argument("riddle", type=str, help="the card's riddle")
-    parser.add_argument("solution", type=str, help="the riddle's riddle")
+    parser.add_argument("solution", type=str, help="the riddle's solution")
     parser.add_argument("path", type=str, help="the card's texture path")
     return parser.parse_args()
 

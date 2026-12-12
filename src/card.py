@@ -1,5 +1,5 @@
 """
-The Card class responsible for holding game's Cardazim implementation code
+The Card class responsible for holding the game's Cardazim implementation code
 """
 
 from __future__ import annotations
@@ -73,22 +73,23 @@ class Card:
         if self.image.get_key_hash() is None:
             raise ValueError("Unencrypted image cannot be serialized")
 
-        return struct.pack((f"<I{len(self.name)}s"  # Name
-                            f"<I{len(self.creator)}s"  # Creator
+        return struct.pack(("<"
+                            f"I{len(self.name.encode("utf-8"))}s"  # Name
+                            f"I{len(self.creator.encode("utf-8"))}s"  # Creator
                             # Image
-                            f"<I<I{self.image.get_size()[0] * self.image.get_size()[1] * 3}s"
-                            f"32s"  # Hash
-                            f"<I{len(self.riddle)}s"),  # Riddle
+                            f"II{self.image.get_size()[0] * self.image.get_size()[1] * 3}s"
+                            "32s"  # Hash
+                            f"I{len(self.riddle.encode("utf-8"))}s"),  # Riddle
                            len(self.name),
-                           self.name,
+                           self.name.encode("utf-8"),
                            len(self.creator),
-                           self.creator,
-                           self.image.get_size()[0],
+                           self.creator.encode("utf-8"),
                            self.image.get_size()[1],
+                           self.image.get_size()[0],
                            self.image.to_bytes(),
                            self.image.get_key_hash(),
                            len(self.riddle),
-                           self.riddle)
+                           self.riddle.encode("utf-8"))
 
     @classmethod
     def deserialize(cls, data: bytes) -> Card:
@@ -110,39 +111,45 @@ class Card:
         Args:
             data (bytes): The card data sequence
 
+        Raises:
+            ValueError: The card data is incomplete/invalid
+
         Returns:
             Card: The new Card object
         """
         offset = 0
 
-        # Unpack name
-        name_length = struct.unpack_from("<I", data, offset)[0]
-        offset += 4
-        card_name = struct.unpack_from(f"{name_length}s", data, offset)[0]
-        offset += name_length
+        try:
+            # Unpack name
+            name_length = struct.unpack_from("<I", data, offset)[0]
+            offset += 4
+            card_name = struct.unpack_from(f"{name_length}s", data, offset)[0].decode("utf-8")
+            offset += name_length
 
-        # Unpack creator
-        creator_length = struct.unpack_from("<I", data, offset)[0]
-        offset += 4
-        card_creator = struct.unpack_from(f"{creator_length}s", data, offset)[0]
-        offset += creator_length
+            # Unpack creator
+            creator_length = struct.unpack_from("<I", data, offset)[0]
+            offset += 4
+            card_creator = struct.unpack_from(f"{creator_length}s", data, offset)[0].decode("utf-8")
+            offset += creator_length
 
-        # Unpack image
-        image_height = struct.unpack_from("<I", data, offset)[0]
-        offset += 4
-        image_width = struct.unpack_from("<I", data, offset)[0]
-        offset += 4
-        image_data = struct.unpack_from(f"{3 * image_height * image_width}s", data, offset)[0]
-        offset += 3 * image_height * image_width
+            # Unpack image
+            image_height = struct.unpack_from("<I", data, offset)[0]
+            offset += 4
+            image_width = struct.unpack_from("<I", data, offset)[0]
+            offset += 4
+            image_data = struct.unpack_from(f"{3 * image_height * image_width}s", data, offset)[0]
+            offset += 3 * image_height * image_width
 
-        # Unpack hash
-        image_hash = struct.unpack_from("32s", data, offset)[0]
-        offset += 32
+            # Unpack hash
+            image_hash = struct.unpack_from("32s", data, offset)[0]
+            offset += 32
 
-        # Unpack riddle
-        riddle_length = struct.unpack_from("<I", data, offset)[0]
-        offset += 4
-        card_riddle = struct.unpack_from(f"{riddle_length}s", data, offset)[0]
+            # Unpack riddle
+            riddle_length = struct.unpack_from("<I", data, offset)[0]
+            offset += 4
+            card_riddle = struct.unpack_from(f"{riddle_length}s", data, offset)[0].decode("utf-8")
+        except struct.error as e:
+            raise ValueError("The card data is incomplete/invalid") from e
 
         # Create image
         image_object = PIL.Image.frombytes("RGB", (image_width, image_height), image_data)
@@ -171,7 +178,7 @@ class Card:
             RuntimeError: Card's solution is not present
 
         Returns:
-            _type_: Whether the solution was right and the decryption succeeded
+            bool: Whether the solution was right and the decryption succeeded
         """
         if self.solution is None:
             raise RuntimeError("Card's solution is not present")
