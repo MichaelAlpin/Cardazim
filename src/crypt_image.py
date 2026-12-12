@@ -1,5 +1,5 @@
 """
-The CryptImage class implementing the encryption mechanics
+The CryptImage class implementing the graphic encryption mechanics
 """
 
 from __future__ import annotations
@@ -31,12 +31,11 @@ class CryptImage:
             CryptImage: The new CryptImage object
         """
         with PIL.Image.open(path) as im:
-            im.show()
-            return CryptImage(im)
+            return CryptImage(im.convert("RGB"))
 
     def encrypt(self, key: str) -> None:
         """
-        Encrypts the image by performing AES with the sha256 hash of the given key
+        Encrypt the image by performing AES with the sha256 hash of the given key
 
         Args:
             key (str): The key for the encryption
@@ -63,14 +62,16 @@ class CryptImage:
         Check whether the given encryption key is correct and decrypt the image if it is
 
         Args:
-            key (str): The key for the encryption
+            key (str): The key for the decryption
+
+        Raises:
+            RuntimeError: The image is not encrypted
 
         Returns:
             bool: Whether the given key was correct and decryption was performed
         """
         if self.key_hash is None:
-            # The image is not encrypted
-            return False
+            raise RuntimeError("The image is not encrypted")
 
         # Apply sha256 2 times
         hash_object = hashlib.sha256(key.encode("utf-8"))
@@ -119,6 +120,7 @@ class CryptImage:
 
     def from_bytes(self, data: bytes) -> None:
         """
-        Loads the image with new pixel data from the given bytes object
+        Load the image with new pixel data from the given bytes object
         """
         self.image.frombytes(data)
+        self.image = self.image.convert("RGB")
