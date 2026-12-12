@@ -7,6 +7,8 @@ from __future__ import annotations
 import os
 import struct
 
+import PIL.Image
+
 from crypt_image import CryptImage
 
 
@@ -23,7 +25,7 @@ class Card:
         self.solution = solution
 
     def __repr__(self) -> str:
-        return f"Card name={self.name}, creator={self.creator}"
+        return f"<Card name={self.name}, creator={self.creator}>"
 
     def __str__(self) -> str:
         return (f"Card {self.name} by {self.creator}\n"
@@ -108,25 +110,70 @@ class Card:
         Args:
             data (bytes): The card data sequence
 
-        Raises:
-            NotImplementedError: _description_
-
         Returns:
             Card: The new Card object
         """
-
-        index = 0
+        offset = 0
 
         # Unpack name
-        name_length = struct.unpack("<I", data[index:index+4])[0]
-        index += 4
-        card_name = struct.unpack(f"{name_length}s", data[index:index+name_length])[0]
-        index += name_length
+        name_length = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        card_name = struct.unpack_from(f"{name_length}s", data, offset)[0]
+        offset += name_length
 
         # Unpack creator
-        creator_length = struct.unpack("<I", data[index:index+4])[0]
-        index += 4
-        card_creator = struct.unpack(f"{creator_length}s", data[index:index+creator_length])[0]
-        index += creator_length
+        creator_length = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        card_creator = struct.unpack_from(f"{creator_length}s", data, offset)[0]
+        offset += creator_length
 
         # Unpack image
+        image_height = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        image_width = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        image_data = struct.unpack_from(f"{3 * image_height * image_width}s", data, offset)[0]
+        offset += 3 * image_height * image_width
+
+        # Unpack hash
+        image_hash = struct.unpack_from("32s", data, offset)[0]
+        offset += 32
+
+        # Unpack riddle
+        riddle_length = struct.unpack_from("<I", data, offset)[0]
+        offset += 4
+        card_riddle = struct.unpack_from(f"{riddle_length}s", data, offset)[0]
+
+        # Create image
+        image_object = PIL.Image.frombytes("RGB", (image_width, image_height), image_data)
+        card_image = CryptImage(image_object)
+        card_image.set_key_hash(image_hash)
+
+        return Card(card_name, card_creator, card_image, card_riddle, None)
+
+    def encrypt_by_solution(self) -> None:
+        """
+        Encrypt the card's image with the card's solution
+
+        Raises:
+            RuntimeError: Card's solution is not present
+        """
+        if self.solution is None:
+            raise RuntimeError("Card's solution is not present")
+
+        self.image.encrypt(self.solution)
+
+    def decrypt_by_solution(self) -> bool:
+        """
+        Attempt to decrypt the card's image with the card's solution and return whether succeeded
+
+        Raises:
+            RuntimeError: Card's solution is not present
+
+        Returns:
+            _type_: Whether the solution was right and the decryption succeeded
+        """
+        if self.solution is None:
+            raise RuntimeError("Card's solution is not present")
+
+        return self.image.decrypt(self.solution)
