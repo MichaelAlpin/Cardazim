@@ -1,5 +1,5 @@
 """
-The code responsible for sending messages to the server
+The code responsible for sending cards to the server
 """
 
 import argparse
@@ -37,7 +37,7 @@ def get_args() -> argparse.Namespace:
     """
     Parse the program arguments: The server address and the card metadata
     """
-    parser = argparse.ArgumentParser(description="Send data to server.")
+    parser = argparse.ArgumentParser(description="Send card to server.")
     parser.add_argument("server_ip", type=str, help="the server's ip")
     parser.add_argument("server_port", type=int, help="the server's port")
     parser.add_argument("name", type=str, help="the card's name")
@@ -50,7 +50,7 @@ def get_args() -> argparse.Namespace:
 
 def main() -> int:
     """
-    Implementation of CLI and sending data to server.
+    Implementation of CLI and sending cards to server.
     """
     args = get_args()
     try:
