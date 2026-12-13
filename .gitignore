@@ -17,3 +17,6 @@ __pycache__
 # Eggs
 *.egg-info
 .eggs
+
+# Textures directory
+textures/
