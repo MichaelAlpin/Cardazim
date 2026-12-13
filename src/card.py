@@ -1,5 +1,5 @@
 """
-The Card class responsible for holding the game's Cardazim implementation code
+The implementation of the Cardazim cards
 """
 
 from __future__ import annotations
@@ -65,13 +65,17 @@ class Card:
             - The card's riddle
 
         Raises:
-            ValueError: Unencrypted image cannot be serialized
+            RuntimeError: Unencrypted image cannot be serialized
+            RuntimeError: The card's image has invalid key hash length
 
         Returns:
             bytes: The sequence representing the card
         """
-        if self.image.get_key_hash() is None:
-            raise ValueError("Unencrypted image cannot be serialized")
+        image_key_hash = self.image.get_key_hash()
+        if image_key_hash is None:
+            raise RuntimeError("Unencrypted image cannot be serialized")
+        elif len(image_key_hash) != 32:
+            raise RuntimeError("The card's image has invalid key hash length")
 
         return struct.pack(("<"
                             f"I{len(self.name.encode("utf-8"))}s"  # Name
@@ -80,15 +84,15 @@ class Card:
                             f"II{self.image.get_size()[0] * self.image.get_size()[1] * 3}s"
                             "32s"  # Hash
                             f"I{len(self.riddle.encode("utf-8"))}s"),  # Riddle
-                           len(self.name),
+                           len(self.name.encode("utf-8")),
                            self.name.encode("utf-8"),
-                           len(self.creator),
+                           len(self.creator.encode("utf-8")),
                            self.creator.encode("utf-8"),
                            self.image.get_size()[1],
                            self.image.get_size()[0],
                            self.image.to_bytes(),
-                           self.image.get_key_hash(),
-                           len(self.riddle),
+                           image_key_hash,
+                           len(self.riddle.encode("utf-8")),
                            self.riddle.encode("utf-8"))
 
     @classmethod

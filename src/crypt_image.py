@@ -1,5 +1,5 @@
 """
-The CryptImage class implementing the graphic encryption mechanics
+The implementation of the graphic encryption mechanics
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from Crypto.Cipher import AES
 
 class CryptImage:
     """
-    The class supporting image encryption & decryption
+    The CryptImage class responsible for images encryption & decryption
     """
     def __init__(self, image: PIL.Image.Image) -> None:
         self.image = image
@@ -59,7 +59,7 @@ class CryptImage:
 
     def decrypt(self, key: str) -> bool:
         """
-        Check whether the given encryption key is correct and decrypt the image if it is
+        Check whether the given decryption key is correct and decrypt the image if it is
 
         Args:
             key (str): The key for the decryption
@@ -75,9 +75,9 @@ class CryptImage:
 
         # Apply sha256 2 times
         hash_object = hashlib.sha256(key.encode("utf-8"))
-        encryption_key = hash_object.digest()
+        decryption_key = hash_object.digest()
 
-        hash_object = hashlib.sha256(encryption_key)
+        hash_object = hashlib.sha256(decryption_key)
         given_key_hash = hash_object.digest()
 
         # Check the key validity
@@ -85,7 +85,7 @@ class CryptImage:
             return False
 
         # Decrypt
-        cipher = AES.new(encryption_key, AES.MODE_EAX, nonce=b'arazim')
+        cipher = AES.new(decryption_key, AES.MODE_EAX, nonce=b'arazim')
         self.image.frombytes(cipher.decrypt(self.image.tobytes()))
         self.key_hash = None
 
@@ -106,7 +106,7 @@ class CryptImage:
         """
         return self.key_hash
 
-    def set_key_hash(self, key: bytes) -> None:
+    def set_key_hash(self, key: bytes | None) -> None:
         """
         Set the key hash of the image
         """
