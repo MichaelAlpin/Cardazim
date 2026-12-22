@@ -33,7 +33,8 @@ class CardManager:
             str: The path of the card's directory
         """
         # Make sure that the card contains legal name & creator name before saving
-        if not card.name.isalnum() or not card.creator.isalnum():
+        if ((not card.name.isalnum() and len(card.name) > 0)
+                or (not card.creator.isalnum() and len(card.creator) > 0)):
             raise ValueError("The card's name & creator cannot contain non alphanumeric characters")
 
         # Set the card directory name based on whether the card is solved
@@ -101,7 +102,7 @@ class CardManager:
         """
         # Make sure we aren't trying to load illegal filenames from identifiers
         # A legal identifier will contain several alphanumeric characters and the "-" character only
-        if not identifier.replace("-", "").isalnum():
+        if identifier.count("-") != 3 or not identifier.replace("-", "").isalnum():
             raise ValueError("The requested identifier is not a legal card identifier")
 
         # Locate the location of the card directory

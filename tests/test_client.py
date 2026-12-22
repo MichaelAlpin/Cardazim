@@ -21,9 +21,12 @@ card_bucket = [
     (6543, "Gordon", "Ramsay", "What time is it?", "4", "dog.jpg"),
     (1234, "Michelle", "Obama", "What's 5 + 5?", "10", "owl.png"),
     (9999, "", "", "", "", "A.png"),
+    (9999, "A", "", "", "", "A.png"),
+    (9999, "", "A", "", "", "A.png"),
     (4500, "0", "0", "A", "", "B B.jpg"),
     (4567, "?", "\n", " ", "    ", "C.jpg"),
     (7777, "@", "\'\'", " \'", "\"", "2.png"),
+    (7777, "-", "-", "-", "-", "2.png"),
 ]
 
 
@@ -139,17 +142,16 @@ def test_card_manager(_mock_socket, tmp_path: str | os.PathLike, port, name,
         card_to_store = Card.create_from_path(name, creator, tmp_file, riddle, solution)
         card_id = CardManager.get_identifier(card_to_store)
 
-        if not name.isalnum() or not creator.isalnum():
+        if ((not name.isalnum() and len(name) > 0) or (not creator.isalnum() and len(creator) > 0)):
             # Test fail in illegal card names / creators savings
             with pytest.raises(ValueError, match='The card\'s name & creator cannot contain non '
                                                  'alphanumeric characters'):
                 manager.save(card_to_store)
 
             # Test ValueError throw in identifiers potentially making up bad filenames
-            if len(name) > 0 or len(creator) > 0:
-                with pytest.raises(ValueError, match='The requested identifier is not a legal card '
-                                                     'identifier'):
-                    manager.load(CardManager.get_identifier(card_to_store))
+            with pytest.raises(ValueError, match='The requested identifier is not a legal card '
+                                                 'identifier'):
+                manager.load(CardManager.get_identifier(card_to_store))
 
             return
 
@@ -191,3 +193,13 @@ def test_card_manager(_mock_socket, tmp_path: str | os.PathLike, port, name,
 
         assert os.path.exists(f"{tmp_data_dir}/solved_cards/{card_id}")
         assert not os.path.exists(f"{tmp_data_dir}/unsolved_cards/{card_id}")
+
+        # Test error on loading non-stored card
+        manager.save(card_to_store)
+        second_card = Card.create_from_path(name + "A", creator, tmp_file, riddle, solution)
+        with pytest.raises(RuntimeError, match='The requested card is not stored in the card '
+                                               'manager'):
+            manager.load(CardManager.get_identifier(second_card))
+
+        manager.save(second_card)
+        manager.load(CardManager.get_identifier(second_card))
