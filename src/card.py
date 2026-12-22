@@ -34,7 +34,7 @@ class Card:
 
     @classmethod
     def create_from_path(cls, name: str, creator: str, path: str | os.PathLike, riddle: str,
-                         solution: str) -> Card:
+                         solution: str | None) -> Card:
         """
         Return a new Card object with given card name, creator, image, riddle and solution
 
@@ -43,7 +43,7 @@ class Card:
             creator (str): The card creator
             path (str | PathLike): The path of the card image
             riddle (str): The card riddle
-            solution (str): The card riddle's solution
+            solution (str | None): The card riddle's solution
 
         Returns:
             Card: The new card created
