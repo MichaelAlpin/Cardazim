@@ -26,9 +26,15 @@ class CardManager:
         Args:
             card (Card): The card to save
 
+        Raises:
+            ValueError: The card's name & creator cannot contain non alphanumeric characters
+
         Returns:
             str: The path of the card's directory
         """
+        # Make sure that the card contains legal name & creator name before saving
+        if not card.name.isalnum() or not card.creator.isalnum():
+            raise ValueError("The card's name & creator cannot contain non alphanumeric characters")
 
         # Set the card directory name based on whether the card is solved
         card_id = CardManager.get_identifier(card)
@@ -73,7 +79,7 @@ class CardManager:
         """
         Return a unique string identifier of the given card
         """
-        return card.name + "-" + card.creator + "-" + str(len(card.name))
+        return f"CARD-{card.name}-{card.creator}-{len(card.name)}"
 
     def load(self, identifier: str) -> Card:
         """
@@ -86,11 +92,18 @@ class CardManager:
         Raises:
             RuntimeError: The requested card is not stored
             FileNotFoundError: The card's image file does not exist
-            ValueError: The identifier's metadata is incomplete
+            ValueError:
+                The requested identifier is not a legal card identifier,
+                The identifier's metadata is incomplete,
 
         Returns:
-            Card: _description_
+            Card: The loaded card
         """
+        # Make sure we aren't trying to load illegal filenames from identifiers
+        # A legal identifier will contain several alphanumeric characters and the "-" character only
+        if not identifier.replace("-", "").isalnum():
+            raise ValueError("The requested identifier is not a legal card identifier")
+
         # Locate the location of the card directory
         if os.path.exists(f"{self.solved_dir}/{identifier}"):
             # The requested card is solved
