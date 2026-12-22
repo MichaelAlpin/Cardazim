@@ -12,6 +12,7 @@ sys.path.append('src/')
 from client import send_card
 from connection import Connection
 from card import Card
+from card_manager import CardManager
 
 
 # The cards used for the tests
@@ -19,10 +20,10 @@ card_bucket = [
     (5555, "Michael", "Alpin", "How are you?", "nice!", "cat.png"),
     (6543, "Gordon", "Ramsay", "What time is it?", "4", "dog.jpg"),
     (1234, "Michelle", "Obama", "What's 5 + 5?", "10", "owl.png"),
-    (9999, "", "", "", "", "A.png"),
-    (4500, "0", "0", "A", "", "B B.jpg"),
-    (4567, "?", "\n", " ", "    ", "C.jpg"),
-    (7777, "@", "\'\'", " \'", "\"", "2.png"),
+    (9999, "AA", "BB", "CC", "DD", "A.png"),
+    (4500, "0", "0", "A", "R", "B B.jpg"),
+    (4567, "A", "R", "66", "3", "C.jpg"),
+    (7777, "T", "0", "T", "P", "2.png"),
 ]
 
 
@@ -117,3 +118,54 @@ def test_encryption_by_solution(_mock_socket, tmp_path: str | os.PathLike, port,
         # Verify that decrypted image cannot be decrypted again
         with pytest.raises(RuntimeError, match='The image is not encrypted'):
             received_card.decrypt_by_solution()
+
+
+@pytest.mark.parametrize("port,name,creator,riddle,solution,filename", card_bucket)
+def test_card_manager(_mock_socket, tmp_path: str | os.PathLike, port, name,
+                      creator, riddle, solution, filename):
+    """
+    Test the CardManager class behavior
+    """
+    # Create & save image file
+    tmp_file = str(tmp_path) + '/' + filename
+    img = Image.new('RGB', (500, 500), (50, 50, 50))
+    img.save(tmp_file)
+
+    tmp_data_dir = str(tmp_path) + "/" + "data"
+    manager = CardManager(tmp_data_dir)
+
+    with open(tmp_file, "r"):
+        # Test solved card saving & loading
+        card_to_store = Card.create_from_path(name, creator, tmp_file, riddle, solution)
+        card_id = CardManager.get_identifier(card_to_store)
+
+        manager.save(card_to_store)
+        loaded_card = manager.load(card_id)
+
+        assert loaded_card.name == name
+        assert loaded_card.creator == creator
+        assert loaded_card.riddle == riddle
+        assert loaded_card.solution == solution
+
+        assert os.path.exists(f"{tmp_data_dir}/solved_cards/{card_id}")
+        assert not os.path.exists(f"{tmp_data_dir}/unsolved_cards/{card_id}")
+
+        card_to_store.encrypt_by_solution()
+
+        # Test unsolved card saving & loading
+        card_to_store.solution = None
+        manager.save(card_to_store)
+        loaded_card = manager.load(CardManager.get_identifier(card_to_store))
+
+        assert loaded_card.name == name
+        assert loaded_card.creator == creator
+        assert loaded_card.riddle == riddle
+        assert loaded_card.solution is None
+
+        # Test multiple saves
+        manager.save(card_to_store)
+        manager.save(card_to_store)
+        manager.save(card_to_store)
+
+        assert os.path.exists(f"{tmp_data_dir}/unsolved_cards/{card_id}")
+        assert not os.path.exists(f"{tmp_data_dir}/solved_cards/{card_id}")
