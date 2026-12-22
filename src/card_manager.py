@@ -90,11 +90,11 @@ class CardManager:
             (can be retrieved from CardManager.get_identifier(card))
 
         Raises:
-            RuntimeError: The requested card is not stored
-            FileNotFoundError: The card's image file does not exist
-            ValueError:
-                The requested identifier is not a legal card identifier,
+            RuntimeError:
+                The requested card is not stored in the card manager,
                 The identifier's metadata is incomplete,
+            FileNotFoundError: The card's image file does not exist
+            ValueError: The requested identifier is not a legal card identifier,
 
         Returns:
             Card: The loaded card
@@ -122,7 +122,7 @@ class CardManager:
 
             if (not all(key in card_info for key in ["name", "creator", "riddle", "image_path"])
                     or card_is_solved and "solution" not in card_info):
-                raise ValueError("The identifier's metadata is incomplete")
+                raise RuntimeError("The identifier's metadata is incomplete")
 
             if not os.path.exists(card_info["image_path"]):
                 raise FileNotFoundError("The card's image file does not exist")

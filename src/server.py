@@ -1,5 +1,5 @@
 """
-The code responsible for running the server and getting data from clients
+The code responsible for running the server and getting cards from clients
 """
 
 import argparse
@@ -33,7 +33,7 @@ def handle_connection(conn: Connection, card_files_path: str | os.PathLike) -> N
 
 def run_server(ip: str, port: int, card_files_path: str | os.PathLike) -> None:
     """
-    Listen to incoming connections on the given address
+    Listen to and handle incoming connections on the given address
 
     Args:
         ip (str): The server's IP
